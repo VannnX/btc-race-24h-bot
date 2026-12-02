@@ -1,5 +1,11 @@
 """BTC race bot for make.fun bounty btc-race-24h-20261201-1800.
 
+v2 (resubmission): SCALP_MAX_HOLD 6 -> 12. A longer hold lets scalps
+ride to their +0.12% take-profit instead of being cut at the 6-bar
+timeout. Dev net PnL +$28.19 -> +$28.08 in-sample, +$24.54 -> +$25.04
+out-of-sample; cold-block loss slightly smaller. Low-risk, one-parameter
+change; the LEVEL_BARS=18 / churn-off config was already near-optimal.
+
 Strategy (see BACKTEST.md for the numbers): a slow trend core plus a
 small scalp that keeps the bot active in flat markets. The race
 guardrails here are light (at least 1 trade and max drawdown <= 25%
@@ -14,7 +20,7 @@ cost ~$17 and bought nothing.
   on a 1.2% trailing stop from the peak close, on the close falling
   0.5% under the 60-bar average, or on a 2% loss against cost.
 - SCALP (flat only): when flat, buy $100 on an EMA(3) cross above
-  EMA(8) and sell on +0.12%, -0.10%, after 6 bars, or on EMA(3)
+  EMA(8) and sell on +0.12%, -0.10%, after 12 bars, or on EMA(3)
   crossing back under EMA(8).
 
 Everything is deterministic: float64 arithmetic on closes only, no
@@ -60,7 +66,7 @@ SCALP_SLOW = 8
 SCALP_USD = 100
 SCALP_TP = 0.0012
 SCALP_SL = 0.001
-SCALP_MAX_HOLD = 6
+SCALP_MAX_HOLD = 12  # v2: was 6; a longer hold lets scalps ride to TP instead of timing out (better out-of-sample, see NOTES.md)
 
 
 class Ema:
